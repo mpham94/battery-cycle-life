@@ -77,6 +77,28 @@ Findings:
 - Error rises slightly at N = 70 and N = 90 for all models. This is not explained yet; a next step is to check whether something in the test protocol (for example a rest or a diagnostic step) changes the discharge curve at those cycles.
 - With very few cycles, ΔQ(V) is tiny and noisy, and one linear-model prediction on the paper's fixed split blew up (MAPE over 4,000% at N = 20), which is why the median error is reported.
 
+## Extension 2: why do some cells fail early?
+
+The prediction models say *which* cells will fail early. This step asks *why*, using the physics the data can show.
+
+Severson et al. proposed a mechanism for these LFP/graphite cells: early on, the negative electrode loses active material, which lowers the discharge voltage **without** reducing capacity; later, the negative electrode runs out of room for the lithium, lithium plates on it, and capacity suddenly drops (the "knee"). `scripts/degradation_analysis.py` tests the parts of that story the public data can test. The dataset measures internal resistance every cycle, so the part of any voltage drop caused by resistance can be subtracted (I × ΔR, with I = 4.4 A at 4C).
+
+![early voltage drop vs lifetime](figures/degradation_voltage_drop.png)
+
+Findings (124 cells; full numbers in `results/degradation_summary.txt`, per-cell values in `results/degradation_per_cell.csv`):
+- **Voltage moves before capacity does.** From cycle 10 to 100, the median cell lost only 6 mAh (0.6%) of capacity, but its mid-discharge voltage dropped by 6.5 mV.
+- **The drop is not resistance.** The measured resistance rise explains only about 6% of the voltage drop (median), and resistance change does not track lifetime at all (Spearman ρ = −0.07).
+- **The non-resistive drop tracks lifetime and the knee.** The voltage drop left after removing resistance ranks cells by lifetime (ρ = 0.89) and by when the knee arrives (ρ = 0.90). The knee comes at a median 77% of each cell's life.
+- **End-of-life capacity is truly lost.** By end of life the median cell had lost 275 mAh since cycle 10; correcting for the resistance rise gives back only about 0.1% of that. The loss is in the materials, not hidden by resistance.
+
+These results are consistent with the mechanism above: an early, non-resistive voltage shift (an open-circuit, materials effect) that predicts an earlier knee.
+
+![dQ/dV through life](figures/degradation_dqdv.png)
+
+The dQ/dV curves show the same story directly. In the shortest-lived cell (148 cycles), the main peak shrinks and moves to lower voltage early, and a low-voltage shoulder grows; in the longest-lived cell (1,935 cycles) the peak barely moves until late in life.
+
+Limits: every cycle in this dataset is discharged at 4C, which blurs the electrode features that slow diagnostic cycles use to separate lithium-inventory loss from active-material loss (Dubarry et al.; Severson et al. note the same smearing). So this analysis cleanly separates resistance (kinetic) effects from capacity (materials) effects, but cannot split the materials effects further. Confirming the mechanism would need slow-rate diagnostic cycles or post-mortem analysis of the cells. Spearman ρ measures rank correlation only; it does not prove cause.
+
 ## How to run
 
 ```bash
@@ -87,6 +109,8 @@ pip install -r requirements.txt
 python -m pytest -q tests        # checks the pipeline on synthetic data (about 30 s)
 python scripts/run_all.py        # converts the real data, trains models, saves results and figures
 python scripts/early_prediction_sweep.py   # Week 2: error vs. number of cycles used
+python scripts/extract_late_curves.py      # reads late-life curves from the raw files
+python scripts/degradation_analysis.py     # Week 3: why cells fail early
 ```
 
 Outputs: `results/metrics.csv`, `results/early_prediction_sweep*.csv`, `results/predictions.csv`, `results/features.csv`, and the figures in `figures/`.
