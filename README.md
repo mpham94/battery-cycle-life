@@ -4,7 +4,13 @@ Can we tell how long a battery will last from its first 100 charge/discharge cyc
 
 This project reproduces and extends the data-driven approach of Severson et al., "Data-driven prediction of battery cycle life before capacity degradation," *Nature Energy* 4, 383–391 (2019), using their public dataset of 124 commercial lithium-iron-phosphate/graphite cells.
 
-**Author:** Minh Le (Tommy) Pham · **Status:** in progress
+**Author:** Minh Le (Tommy) Pham · **Status:** complete (December 2026)
+
+## Results at a glance
+
+- **Reproduced the paper.** One feature, the variance of ΔQ(V), predicts cycle life within about 11–15% before any capacity fade is visible; the best model here reaches 10.8% on the primary test set ([Results](#results)).
+- **How early?** About 60 cycles of data give nearly the accuracy of 100 cycles (about 10% vs. 9% median error over 20 random splits), which would shorten early screening tests by about 40% ([Extension](#extension-how-early-can-cycle-life-be-predicted)).
+- **Why do cells fail early?** The early drop in discharge voltage is not caused by resistance (only about 6% is), and what remains predicts when capacity suddenly collapses (Spearman ρ = 0.90), consistent with loss of negative-electrode active material ([Extension 2](#extension-2-why-do-some-cells-fail-early)).
 
 ## Dataset
 
@@ -97,7 +103,7 @@ These results are consistent with the mechanism above: an early, non-resistive v
 
 The dQ/dV curves show the same story directly. In the shortest-lived cell (148 cycles), the main peak shrinks and moves to lower voltage early, and a low-voltage shoulder grows; in the longest-lived cell (1,935 cycles) the peak barely moves until late in life.
 
-Limits: every cycle in this dataset is discharged at 4C, which blurs the electrode features that slow diagnostic cycles use to separate lithium-inventory loss from active-material loss (Dubarry et al.; Severson et al. note the same smearing). So this analysis cleanly separates resistance (kinetic) effects from capacity (materials) effects, but cannot split the materials effects further. Confirming the mechanism would need slow-rate diagnostic cycles or post-mortem analysis of the cells. Spearman ρ measures rank correlation only; it does not prove cause.
+Limits: every cycle in this dataset is discharged at 4C, which blurs the electrode features that slow diagnostic cycles use to separate lithium-inventory loss from active-material loss (Severson et al. note this smearing). So this analysis cleanly separates resistance (kinetic) effects from capacity (materials) effects, but cannot split the materials effects further. Confirming the mechanism would need slow-rate diagnostic cycles or post-mortem analysis of the cells. Spearman ρ measures rank correlation only; it does not prove cause.
 
 ## How to run
 
@@ -106,14 +112,15 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python -m pytest -q tests        # checks the pipeline on synthetic data (about 30 s)
+python -m pytest -q tests        # checks every step on synthetic data (about 1 minute)
+# put the three .mat files in data/raw/ first (see Dataset above)
 python scripts/run_all.py        # converts the real data, trains models, saves results and figures
 python scripts/early_prediction_sweep.py   # Week 2: error vs. number of cycles used
 python scripts/extract_late_curves.py      # reads late-life curves from the raw files
 python scripts/degradation_analysis.py     # Week 3: why cells fail early
 ```
 
-Outputs: `results/metrics.csv`, `results/early_prediction_sweep*.csv`, `results/predictions.csv`, `results/features.csv`, and the figures in `figures/`.
+Outputs: `results/metrics.csv`, `results/predictions.csv`, `results/features.csv`, `results/early_prediction_sweep*.csv`, `results/degradation_*`, and the figures in `figures/`. Tested with Python 3.10 on Linux.
 
 ## Repository layout
 
@@ -123,8 +130,11 @@ src/batterylife/dataset.py    authors' cleaning steps and train/test splits
 src/batterylife/features.py   early-cycle features (dQ statistics, fade slope, IR, temperature)
 src/batterylife/models.py     elastic net, random forest, gradient boosting; metrics
 src/batterylife/plots.py      figures
-scripts/run_all.py            runs everything
-tests/                        end-to-end test on synthetic data (never report these numbers)
+scripts/run_all.py                  baseline: convert, train, evaluate, plot
+scripts/early_prediction_sweep.py   extension 1: error vs. number of cycles used
+scripts/extract_late_curves.py      discharge curves across each cell's whole life
+scripts/degradation_analysis.py     extension 2: resistance vs. materials, voltage drop vs. knee
+tests/                              end-to-end tests on synthetic data (never report these numbers)
 ```
 
 ## Credits

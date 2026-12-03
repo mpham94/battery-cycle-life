@@ -1,5 +1,21 @@
 # 3-Week Plan (Dec 2 – Dec 23, 2026)
 
+## Status (updated Dec 3, 2026): all three weeks done
+
+| Week | Goal | Result |
+| --- | --- | --- |
+| 1 | Reproduce the baseline | Done. 124 cells, 41/43/40 split; variance model 14.8% / 11.4% test error |
+| 2 | One contribution of our own | Done (option A). ~60 cycles ≈ 100 cycles in accuracy (scripts/early_prediction_sweep.py) |
+| 3 | Write up, explain physically, check it runs | Done. README results + "why cells fail early" analysis (scripts/degradation_analysis.py); tests cover every script; fresh-clone run checked |
+
+Still for Tommy (reading, not code): Severson et al. (2019) Figures 1–3 and Methods; Attia et al. (2021), arXiv 2101.01885, sections 1–3.
+
+Possible next steps: option C (prediction intervals) or D (5-cycle classification) below; slow-rate diagnostic data or hands-on cell testing to confirm the degradation mechanism.
+
+---
+
+The original plan follows.
+
 Goal: a finished public GitHub project before the Texas A&M deadline (Jan 15), with one honest result you can explain in an interview. Budget about 1–2 hours a day.
 
 ## Week 1 — Understand the problem and reproduce the baseline
