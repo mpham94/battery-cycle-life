@@ -29,6 +29,7 @@ def write_fake_mat(path: Path, n_cells: int, rng: np.random.Generator, n_cycles_
     with h5py.File(path, "w") as f:
         ref_dt = h5py.special_dtype(ref=h5py.Reference)
         batch = f.create_group("batch")
+        batch.create_dataset("Vdlin", data=V[None, :])
         cl = batch.create_dataset("cycle_life", (n_cells, 1), dtype=ref_dt)
         pol = batch.create_dataset("policy_readable", (n_cells, 1), dtype=ref_dt)
         summ = batch.create_dataset("summary", (n_cells, 1), dtype=ref_dt)
