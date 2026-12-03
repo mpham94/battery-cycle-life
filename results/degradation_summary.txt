@@ -1,0 +1,8 @@
+Cells: 124 (end-of-life analysis: 119)
+Cycles 10->100, median capacity change: -6.3 mAh (-0.6% of ~1.06 Ah)
+Cycles 10->100, median mid-discharge voltage drop: -6.5 mV
+Share of that drop explained by measured resistance rise (median): 6%
+Spearman rho with cycle life: voltage drop 0.88, non-ohmic part 0.89, ohmic part -0.07, capacity change 0.80
+Spearman rho, non-ohmic voltage drop vs knee cycle: 0.90
+Knee position, median: 77% of cycle life
+End of life, median capacity lost since cycle 10: 275 mAh; recoverable by removing the resistance rise: 0.3 mAh (0.1%)
